@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>✰𝐏𝐀𝐍𝐆𝐋𝐈ⱮȺ✰ - Akses Terkunci</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', 'Fira Code', monospace;
+            background: #0a0a0a;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: radial-gradient(rgba(255, 0, 100, 0.15) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(255,0,100,0.02) 0px, rgba(255,0,100,0.02) 2px, transparent 2px, transparent 6px);
+            pointer-events: none;
+        }
+
+        .terminal-container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: #0d0d0d;
+            border-radius: 16px;
+            border: 1px solid #ff0066;
+            box-shadow: 0 0 30px rgba(255, 0, 102, 0.2);
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .terminal-header {
+            background: #111;
+            padding: 12px 16px;
+            border-bottom: 1px solid #ff0066;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot.red { background: #ff5f56; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #27c93f; }
+
+        .terminal-title {
+            color: #ff0066;
+            font-size: 0.7rem;
+            flex: 1;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        .terminal-body {
+            padding: 24px;
+        }
+
+        .skull-logo {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(255, 0, 102, 0.5);
+            animation: glowPulse 3s infinite;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 0, 102, 0.4); }
+            50% { box-shadow: 0 0 35px rgba(255, 0, 102, 0.8); }
+        }
+
+        .skull-logo svg {
+            width: 80%;
+            height: 80%;
+        }
+
+        .web-title {
+            font-size: 1.5rem;
+            text-align: center;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #ff0066;
+            text-shadow: 2px 2px 0 #00ffcc, -1px -1px 0 #ff00cc;
+            animation: glitchText 3s infinite;
+            margin: 10px 0 5px 0;
+        }
+
+        @keyframes glitchText {
+            0%, 100% { text-shadow: 2px 2px 0 #00ffcc, -1px -1px 0 #ff00cc; }
+            50% { text-shadow: -2px -2px 0 #00ffcc, 1px 1px 0 #ff00cc; }
+        }
+
+        .status-text {
+            text-align: center;
+            color: #ff6666;
+            font-size: 0.7rem;
+            border-top: 1px solid #ff0066;
+            border-bottom: 1px solid #ff0066;
+            padding: 8px;
+            margin-bottom: 20px;
+            background: rgba(255, 0, 102, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            color: #ff66aa;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .form-input {
+            width: 100%;
+            background: #111;
+            border: 1px solid #ff0066;
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: #ff66aa;
+            font-family: monospace;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .btn-terminal {
+            width: 100%;
+            background: linear-gradient(90deg, #ff0066, #ff00cc);
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            font-family: monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-terminal:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -8px rgba(255, 0, 102, 0.5);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(90deg, #444, #666);
+        }
+
+        .btn-kumpul {
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+
+        .error-message {
+            background: rgba(255, 0, 102, 0.15);
+            border-left: 3px solid #ff0066;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 15px;
+            font-size: 0.7rem;
+            color: #ff8888;
+            display: none;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.55rem;
+            color: #555;
+            border-top: 1px solid #222;
+            padding-top: 15px;
+        }
+
+        .get-token {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .get-token a {
+            color: #ff66aa;
+            text-decoration: none;
+            font-size: 0.7rem;
+            border-bottom: 1px dashed #ff0066;
+        }
+
+        .terminal-output {
+            background: #050505;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 15px 0;
+            font-family: monospace;
+            font-size: 0.65rem;
+            border-left: 3px solid #ff0066;
+            overflow-x: auto;
+            text-align: left;
+        }
+
+        .error-line { color: #ff4444; }
+        .warn-line { color: #ffaa44; }
+        .success-line { color: #44ff44; }
+
+        .server-status {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            padding: 10px;
+            background: #0a0a0a;
+            border-radius: 8px;
+            font-size: 0.6rem;
+        }
+
+        .status-item { text-align: center; }
+        .status-label { color: #666; }
+        .status-value.offline { color: #ff4444; }
+
+        /* TIMER */
+        .timer-box {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid #ff0066;
+        }
+
+        .timer-label {
+            color: #ff66aa;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+        }
+
+        .timer-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00ffcc;
+            font-family: monospace;
+        }
+
+        .timer-value.warning {
+            color: #ff4444;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* KUIS */
+        .quiz-area {
+            margin-top: 20px;
+            text-align: left;
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .question-text {
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: #1a1a2e;
+            border-left: 5px solid #ff0066;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-weight: 600;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-option {
+            padding: 12px 16px;
+            background: #ffffff;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .quiz-option:hover {
+            background: #ff0066;
+            border-color: #ff0066;
+            color: white;
+        }
+
+        .quiz-option.selected {
+            background: #ff0066;
+            border-color: #ff0066;
+            color: white;
+        }
+
+        .quiz-option.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .feedback-box {
+            background: #e8e8e8;
+            padding: 14px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-size: 0.85rem;
+        }
+
+        .feedback-box.correct {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+        }
+
+        .feedback-box.wrong {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+        }
+
+        .quiz-nav {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0 10px;
+        }
+
+        .quiz-nav button {
+            flex: 1;
+            padding: 12px;
+            background: #ff0066;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .quiz-nav button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin: 20px 0;
+        }
+
+        .number-btn {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #2a2a2a;
+            border: 1px solid #ff0066;
+            border-radius: 50%;
+            font-size: 0.7rem;
+            cursor: pointer;
+            color: white;
+            transition: 0.2s;
+        }
+
+        .number-btn:hover {
+            transform: scale(1.05);
+            background: #ff0066;
+        }
+
+        .number-btn.answered {
+            background: #28a745;
+            border-color: #28a745;
+        }
+
+        .number-btn.current {
+            background: #ff0066;
+            border-color: #ff0066;
+            transform: scale(1.1);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            flex-direction: column;
+        }
+
+        .loading-text {
+            color: #ff0066;
+            font-size: 1.5rem;
+            margin-top: 20px;
+            animation: blink 1s infinite;
+        }
+
+        .piala-container {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .piala {
+            font-size: 5rem;
+            animation: bounce 0.5s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .hasil-box {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .hasil-nilai {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ff0066;
+        }
+
+        .stat-box {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding: 15px;
+            background: #0a0a0a;
+            border-radius: 12px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .stat-value.benar { color: #28a745; }
+        .stat-value.salah { color: #dc3545; }
+        .stat-value.kosong { color: #ffc107; }
+        .stat-label { font-size: 0.7rem; color: #aaa; }
+
+        #userInfoQuiz {
+            background: #1a1a2e;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            color: #ff66aa;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Halaman 1: LOGIN TOKEN -->
+<div class="terminal-container" id="loginPage">
+    <div class="terminal-header">
+        <div class="terminal-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+        <div class="terminal-title">panglima.terminal/login</div>
+    </div>
+    <div class="terminal-body">
+        <div class="logo-area">
+            <div class="skull-logo">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#ff0066" stroke-width="2"/>
+                    <circle cx="35" cy="45" r="8" fill="#ff0066"/>
+                    <circle cx="35" cy="45" r="4" fill="#000"/>
+                    <circle cx="65" cy="45" r="8" fill="#ff0066"/>
+                    <circle cx="65" cy="45" r="4" fill="#000"/>
+                    <polygon points="50,52 46,62 54,62" fill="#ff0066"/>
+                    <rect x="38" y="68" width="6" height="8" fill="#ff0066" rx="1"/>
+                    <rect x="47" y="68" width="6" height="8" fill="#ff0066" rx="1"/>
+                    <rect x="56" y="68" width="6" height="8" fill="#ff0066" rx="1"/>
+                </svg>
+            </div>
+        </div>
+        <div class="web-title">✰𝐏𝐀𝐍𝐆𝐋𝐈ⱮȺ✰</div>
+        <div class="status-text">⚠ website ini telah di kunci ⚠</div>
+        <div class="terminal-output">
+            <div class="error-line">┌─────────────────────────────────────────────────────────────────┐</div>
+            <div class="error-line">│  ACCESS TOKEN REQUIRED                                         │</div>
+            <div class="warn-line">│  ⚠ Masukkan token untuk melanjutkan                             │</div>
+            <div class="error-line">└─────────────────────────────────────────────────────────────────┘</div>
+        </div>
+        <div class="server-status">
+            <div class="status-item"><div class="status-label">Network</div><div class="status-value offline">● OFFLINE</div></div>
+            <div class="status-item"><div class="status-label">Exit Code</div><div class="status-value offline">1</div></div>
+            <div class="status-item"><div class="status-label">Access</div><div class="status-value offline">● LOCKED</div></div>
+        </div>
+        <div class="form-group">
+            <div class="form-label">🔐 ACCESS TOKEN</div>
+            <input type="text" class="form-input" id="tokenInput" placeholder="Masukkan token akses...">
+        </div>
+        <button class="btn-terminal" id="loginTokenBtn">➤ INITIALIZE LOGIN</button>
+        <div class="get-token"><a href="#" id="getTokenLink">Tidak punya token? Dapatkan sekarang</a></div>
+        <div class="footer">✰𝐏𝐀𝐍𝐆𝐋𝐈ⱮȺ✰ | Restricted Access</div>
+        <div class="error-message" id="tokenError"></div>
+    </div>
+</div>
+
+<!-- Halaman 2: ISI DATA DIRI -->
+<div class="terminal-container" id="dataDiriPage" style="display:none;">
+    <div class="terminal-header">
+        <div class="terminal-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+        <div class="terminal-title">panglima.terminal/register</div>
+    </div>
+    <div class="terminal-body">
+        <div class="logo-area">
+            <div class="skull-logo">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#ff0066" stroke-width="2"/>
+                    <circle cx="35" cy="45" r="8" fill="#ff0066"/>
+                    <circle cx="65" cy="45" r="8" fill="#ff0066"/>
+                </svg>
+            </div>
+        </div>
+        <div class="web-title">✰𝐏𝐀𝐍𝐆𝐋𝐈ⱮȺ✰</div>
+        <div class="status-text">⚠ Isi data diri dengan benar ⚠</div>
+        <div class="terminal-output">
+            <div class="success-line">✓ Token valid: <span id="displayToken"></span></div>
+            <div class="warn-line">⚠ Lengkapi data diri untuk melanjutkan</div>
+        </div>
+        <div class="form-group"><div class="form-label">📛 NAMA LENGKAP</div><input type="text" class="form-input" id="namaLengkap" placeholder="Contoh: Andika Pratama"></div>
+        <div class="form-group"><div class="form-label">🎂 TANGGAL LAHIR</div><input type="date" class="form-input" id="tanggalLahir"></div>
+        <div class="form-group"><div class="form-label">🏫 KELAS / JURUSAN</div><select class="form-input" id="kelas"><option value="">Pilih Kelas</option><option>X RPL 1</option><option>X RPL 2</option><option>XI RPL 1</option><option>XI RPL 2</option><option>XII RPL 1</option><option>XII RPL 2</option><option>X TKJ 1</option><option>XI TKJ 1</option><option>XII TKJ 1</option></select></div>
+        <div class="form-group"><div class="form-label">📍 ASAL SEKOLAH</div><input type="text" class="form-input" id="asalSekolah" placeholder="Nama sekolah Anda"></div>
+        <div class="form-group"><div class="form-label">📞 NO. WHATSAPP</div><input type="tel" class="form-input" id="noWa" placeholder="0812xxxxxx"></div>
+        <button class="btn-terminal" id="saveDataBtn">➤ SIMPAN & LANJUTKAN</button>
+        <button class="btn-terminal btn-secondary" id="backToLoginBtn" style="margin-top:10px;">⇠ KEMBALI</button>
+        <div class="error-message" id="dataError"></div>
+    </div>
+</div>
+
+<!-- Halaman 3: VERIFIKASI PASSWORD -->
+<div class="terminal-container" id="verifyPasswordPage" style="display:none;">
+    <div class="terminal-header">
+        <div class="terminal-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+        <div class="terminal-title">panglima.terminal/verify</div>
+    </div>
+    <div class="terminal-body">
+        <div class="logo-area">
+            <div class="skull-logo">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#ff0066" stroke-width="2"/>
+                    <circle cx="35" cy="45" r="8" fill="#ff0066"/>
+                    <circle cx="65" cy="45" r="8" fill="#ff0066"/>
+                </svg>
+            </div>
+        </div>
+        <div class="web-title">✰𝐏𝐀𝐍𝐆𝐋𝐈ⱮȺ✰</div>
+        <div class="status-text">⚠ Masukkan password untuk mengakses soal ⚠</div>
+        <div class="terminal-output">
+            <div class="warn-line">⚠ Keamanan tingkat dua diperlukan</div>
+            <div class="error-line">Masukkan password akses untuk melanjutkan ke soal ulangan</div>
+        </div>
+        <div class="form-group"><div class="form-label">🔒 PASSWORD AKSES</div><input type="password" class="form-input" id="aksesPassword" placeholder="Masukkan password..."></div>
+        <button class="btn-terminal" id="verifyPasswordBtn">➤ VERIFIKASI & MASUK SOAL</button>
+        <button class="btn-terminal btn-secondary" id="backToDataBtn" style="margin-top:10px;">⇠ KEMBALI</button>
+        <div class="error-message" id="verifyError"></div>
+    </div>
+</div>
+
+<!-- Halaman 4: SOAL ULANGAN + TIMER -->
+<div class="terminal-container" id="quizPage" style="display:none;">
+    <div class="terminal-header">
+        <div class="terminal-dots"><div class="dot red"></div><div class="dot yellow"></div><div class="dot green"></div></div>
+        <div class="terminal-title">panglima.terminal/quiz</div>
+    </div>
+    <div class="terminal-body">
+        <div class="logo-area">
+            <div class="skull-logo">
+                <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#00ffcc" stroke-width="2"/>
+                    <circle cx="35" cy="45" r="8" fill="#00ffcc"/>
+                    <circle cx="65" cy="45" r="8" fill="#00ffcc"/>
+                </svg>
+            </div>
+        </div>
+        <div class="web-title" style="color:#00ffcc; text-shadow:2px 2px 0 #ff0066;">✰𝐏𝐀𝐍𝐆𝐋𝐈ⱮȺ✰</div>
+        <div class="status-text" style="color:#00ffcc;">⚠ Pilih jawaban dengan teliti ⚠</div>
+
+        <!-- TIMER 1 JAM -->
+        <div class="timer-box">
+            <div class="timer-label">⏰ SISA WAKTU</div>
+            <div class="timer-value" id="timerDisplay">01:00:00</div>
+        </div>
+
+        <div id="userInfoQuiz">Loading...</div>
+        <div id="quizContainer"></div>
+        <button class="btn-terminal btn-kumpul" id="kumpulBtn" style="margin:15px 0;">📦 KUMPUL LANGSUNG</button>
+        <div class="number-grid" id="numberGrid"></div>
+        <div class="footer">⚠ Jawaban benar adalah A (Opsi 1) | Waktu 1 Jam | Klik KUMPUL LANGSUNG untuk selesai</div>
+        <div class="error-message" id="quizError"></div>
+    </div>
+</div>
+
+<script>
+    // ======================= DATA 30 SOAL =======================
+    const soalData = [
+        { text: "Apa kepanjangan dari HTML?", options: ["Hyper Text Markup Language", "Home Tool Markup Language", "Hyperlinks Text Markup", "High Tech Markup"], correct: 0 },
+        { text: "Tag HTML untuk membuat paragraf adalah?", options: ["&lt;p&gt;", "&lt;par&gt;", "&lt;pg&gt;", "&lt;paragraph&gt;"], correct: 0 },
+        { text: "CSS digunakan untuk mengatur?", options: ["Tampilan & gaya halaman", "Struktur halaman", "Database", "Logika interaksi"], correct: 0 },
+        { text: "JavaScript berjalan di sisi?", options: ["Klien (browser)", "Server", "Database", "Jaringan"], correct: 0 },
+        { text: "Warna dasar dalam CSS yang benar adalah?", options: ["Merah (red)", "Ungu", "Perak", "Cokelat"], correct: 0 },
+        { text: "Tag untuk judul utama di HTML?", options: ["&lt;h1&gt;", "&lt;h6&gt;", "&lt;heading&gt;", "&lt;title&gt;"], correct: 0 },
+        { text: "Ekstensi file CSS?", options: [".css", ".html", ".js", ".style"], correct: 0 },
+        { text: "Simbol untuk ID selector di CSS?", options: ["#", ".", "*", "&"], correct: 0 },
+        { text: "Tag untuk menampilkan gambar?", options: ["&lt;img&gt;", "&lt;image&gt;", "&lt;pic&gt;", "&lt;src&gt;"], correct: 0 },
+        { text: "Atribut gambar untuk alamat?", options: ["src", "href", "alt", "link"], correct: 0 },
+        { text: "Tag untuk daftar tidak berurutan?", options: ["&lt;ul&gt;", "&lt;ol&gt;", "&lt;li&gt;", "&lt;list&gt;"], correct: 0 },
+        { text: "Tag untuk daftar berurutan?", options: ["&lt;ol&gt;", "&lt;ul&gt;", "&lt;dl&gt;", "&lt;menu&gt;"], correct: 0 },
+        { text: "Properti CSS untuk warna teks?", options: ["color", "text-color", "font-color", "bgcolor"], correct: 0 },
+        { text: "Properti background CSS?", options: ["background-color", "bgcolor", "back-color", "color-back"], correct: 0 },
+        { text: "Tag untuk baris baru?", options: ["&lt;br&gt;", "&lt;newline&gt;", "&lt;break&gt;", "&lt;lb&gt;"], correct: 0 },
+        { text: "Tag untuk garis horizontal?", options: ["&lt;hr&gt;", "&lt;line&gt;", "&lt;hline&gt;", "&lt;separator&gt;"], correct: 0 },
+        { text: "JavaScript untuk pop-up?", options: ["alert()", "popup()", "message()", "notify()"], correct: 0 },
+        { text: "Simbol class selector?", options:[".", "#", "*", ":"], correct:0 },
+        { text:"Tag untuk tabel?", options:["&lt;table&gt;","&lt;tab&gt;","&lt;tbl&gt;","&lt;grid&gt;"], correct:0 },
+        { text:"Tag baris tabel?", options:["&lt;tr&gt;","&lt;td&gt;","&lt;th&gt;","&lt;row&gt;"], correct:0 },
+        { text:"Tag sel data tabel?", options:["&lt;td&gt;","&lt;th&gt;","&lt;cell&gt;","&lt;data&gt;"], correct:0 },
+        { text:"Atribut colspan?", options:["colspan","rowspan","merge","combine"], correct:0 },
+        { text:"Properti font-size?", options:["font-size","text-size","size","font"], correct:0 },
+        { text:"Font-weight bold?", options:["font-weight: bold","text-bold","bold","font: thick"], correct:0 },
+        { text:"Tag untuk link?", options:["&lt;a&gt;","&lt;link&gt;","&lt;href&gt;","&lt;url&gt;"], correct:0 },
+        { text:"Atribut href?", options:["href","src","target","link"], correct:0 },
+        { text:"Tag teks miring?", options:["&lt;i&gt;","&lt;em&gt;","&lt;italic&gt;","&lt;miring&gt;"], correct:0 },
+        { text:"Tag teks tebal?", options:["&lt;b&gt;","&lt;strong&gt;","&lt;bold&gt;","&lt;tebal&gt;"], correct:0 },
+        { text:"Framework Bootstrap?", options:["Responsif & mudah", "Database", "Server-side", "JavaScript murni"], correct:0 },
+        { text:"Array index pertama di JS?", options:["0", "1", "2", "-1"], correct:0 }
+    ];
+
+    // State
+    let validTokens = ['andika', 'DREAM2025', 'STALKER99', 'PIJAR123', 'NEOZEV', 'ADMIN77'];
+    let userData = {};
+    let tokenUsed = "";
+    let userAnswers = new Array(30).fill(null);
+    let currentIndex = 0;
+    let feedbackMessage = "";
+    
+    // TIMER VARIABLES
+    let timeLeft = 3600; // 1 jam = 3600 detik
+    let timerInterval = null;
+    let isQuizFinished = false;
+    
+    const loginPage = document.getElementById('loginPage');
+    const dataDiriPage = document.getElementById('dataDiriPage');
+    const verifyPasswordPage = document.getElementById('verifyPasswordPage');
+    const quizPage = document.getElementById('quizPage');
+    
+    function showError(element, message) {
+        element.textContent = message;
+        element.style.display = 'block';
+        setTimeout(() => { element.style.display = 'none'; }, 3000);
+    }
+    
+    // FORMAT TIME (HH:MM:SS)
+    function formatTime(seconds) {
+        const hours = Math.floor(seconds / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+        return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    // UPDATE TIMER DISPLAY
+    function updateTimerDisplay() {
+        const timerDisplay = document.getElementById('timerDisplay');
+        if (timerDisplay) {
+            timerDisplay.textContent = formatTime(timeLeft);
+            if (timeLeft <= 300) { // 5 menit tersisa
+                timerDisplay.classList.add('warning');
+            }
+        }
+    }
+    
+    // START TIMER
+    function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            if (isQuizFinished) return;
+            if (timeLeft <= 1) {
+                // Waktu habis!
+                clearInterval(timerInterval);
+                timerInterval = null;
+                kumpulLangsungOtomatis();
+            } else {
+                timeLeft--;
+                updateTimerDisplay();
+            }
+        }, 1000);
+    }
+    
+    // KUMPUL OTOMATIS SAAT WAKTU HABIS
+    function kumpulLangsungOtomatis() {
+        if (isQuizFinished) return;
+        isQuizFinished = true;
+        
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = 'loading-overlay';
+        loadingDiv.innerHTML = `<div class="skull-logo" style="width:80px; height:80px;"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#ff0066" stroke-width="2"/><circle cx="35" cy="45" r="8" fill="#ff0066"/><circle cx="65" cy="45" r="8" fill="#ff0066"/></svg></div><div class="loading-text">⏰ WAKTU HABIS! MENGUMPULKAN...</div>`;
+        document.body.appendChild(loadingDiv);
+        
+        setTimeout(() => {
+            loadingDiv.remove();
+            showHasil();
+        }, 1500);
+    }
+    
+    function autoAnswer(selectedIdx) {
+        if (userAnswers[currentIndex] !== null || isQuizFinished) return false;
+        const soal = soalData[currentIndex];
+        const isCorrect = (selectedIdx === soal.correct);
+        userAnswers[currentIndex] = selectedIdx;
+        
+        if (isCorrect) {
+            feedbackMessage = `✅ BENAR! Jawaban "${soal.options[selectedIdx]}" tepat!`;
+        } else {
+            feedbackMessage = `❌ SALAH! Jawaban Anda: "${soal.options[selectedIdx]}"<br>📖 JAWABAN BENAR ADALAH: "${soal.options[soal.correct]}" (Opsi A)`;
+        }
+        renderQuiz();
+        renderNumberGrid();
+        return true;
+    }
+    
+    function renderQuiz() {
+        if (isQuizFinished) return;
+        const soal = soalData[currentIndex];
+        const isAnswered = userAnswers[currentIndex] !== null;
+        const selectedAnswer = userAnswers[currentIndex];
+        
+        let optionsHtml = '';
+        soal.options.forEach((opt, idx) => {
+            const isSelected = (selectedAnswer === idx);
+            let selectedClass = isSelected ? 'selected' : '';
+            let disabledClass = isAnswered ? 'disabled' : '';
+            optionsHtml += `<div class="quiz-option ${selectedClass} ${disabledClass}" data-opt-index="${idx}">${String.fromCharCode(65+idx)}. ${opt}</div>`;
+        });
+        
+        const feedbackHtml = `<div class="feedback-box ${selectedAnswer !== null ? (selectedAnswer === soal.correct ? 'correct' : 'wrong') : ''}">${feedbackMessage || '📌 Pilih jawaban (Jawaban yang benar adalah A)'}</div>`;
+        
+        const html = `
+            <div class="quiz-area">
+                <div class="question-text"><strong>📝 Soal ${currentIndex+1}/30</strong><br>${soal.text}</div>
+                <div class="options-list">${optionsHtml}</div>
+                ${feedbackHtml}
+                <div class="quiz-nav">
+                    <button id="prevBtn" ${currentIndex === 0 ? 'disabled' : ''}>◀ Sebelumnya</button>
+                    <button id="nextBtn">${currentIndex === 29 ? '✅ SELESAI' : 'Selanjutnya ▶'}</button>
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('quizContainer').innerHTML = html;
+        
+        if (!isAnswered && !isQuizFinished) {
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    const idx = parseInt(opt.dataset.optIndex);
+                    autoAnswer(idx);
+                });
+            });
+        }
+        
+        document.getElementById('prevBtn')?.addEventListener('click', () => {
+            if (currentIndex > 0 && !isQuizFinished) { currentIndex--; renderQuiz(); renderNumberGrid(); }
+        });
+        
+        document.getElementById('nextBtn')?.addEventListener('click', () => {
+            if (isQuizFinished) return;
+            if (userAnswers[currentIndex] === null) {
+                showError(document.getElementById('quizError'), '⚠️ Pilih jawaban dulu! (Jawaban yang benar adalah A)');
+                return;
+            }
+            if (currentIndex < 29) {
+                currentIndex++;
+                renderQuiz();
+                renderNumberGrid();
+            } else {
+                kumpulLangsung();
+            }
+        });
+        
+        renderNumberGrid();
+    }
+    
+    function renderNumberGrid() {
+        let html = '';
+        for (let i = 0; i < 30; i++) {
+            let statusClass = '';
+            if (i === currentIndex) statusClass = 'current';
+            else if (userAnswers[i] !== null) statusClass = 'answered';
+            html += `<div class="number-btn ${statusClass}" data-num="${i}">${i+1}</div>`;
+        }
+        document.getElementById('numberGrid').innerHTML = html;
+        document.querySelectorAll('.number-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!isQuizFinished) {
+                    currentIndex = parseInt(btn.dataset.num);
+                    renderQuiz();
+                    renderNumberGrid();
+                }
+            });
+        });
+    }
+    
+    function kumpulLangsung() {
+        if (isQuizFinished) return;
+        isQuizFinished = true;
+        if (timerInterval) clearInterval(timerInterval);
+        
+        const sudahDiisi = userAnswers.filter(a => a !== null).length;
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = 'loading-overlay';
+        loadingDiv.innerHTML = `<div class="skull-logo" style="width:80px; height:80px;"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#1a1a1a" stroke="#ff0066" stroke-width="2"/><circle cx="35" cy="45" r="8" fill="#ff0066"/><circle cx="65" cy="45" r="8" fill="#ff0066"/></svg></div><div class="loading-text">⏳ MENGUMPULKAN JAWABAN...</div><div style="color:#888; margin-top:10px;">${sudahDiisi} dari 30 soal telah dijawab</div>`;
+        document.body.appendChild(loadingDiv);
+        
+        setTimeout(() => {
+            loadingDiv.remove();
+            showHasil();
+        }, 2000);
+    }
+    
+    function showHasil() {
+        let benar = 0, salah = 0, kosong = 0;
+        for (let i = 0; i < 30; i++) {
+            if (userAnswers[i] === null) kosong++;
+            else if (userAnswers[i] === soalData[i].correct) benar++;
+            else salah++;
+        }
+        const totalDijawab = benar + salah;
+        const nilai = totalDijawab > 0 ? Math.round((benar / totalDijawab) * 100) : 0;
+        
+        let emoji = '';
+        let pesan = '';
+        if (nilai === 100) { emoji = '🏆✨👑'; pesan = 'SEMBURNA! LUAR BIASA!'; }
+        else if (nilai >= 80) { emoji = '🎉🌟⭐'; pesan = 'HEBAT! PERTAHANKAN!'; }
+        else if (nilai >= 60) { emoji = '👍📚✨'; pesan = 'BAGUS! TINGKATKAN LAGI!'; }
+        else { emoji = '💀😭🔥'; pesan = 'BELAJAR LAGI YA!'; }
+        
+        document.getElementById('quizContainer').innerHTML = `
+            <div class="piala-container">
+                <div class="piala">${emoji}</div>
+                <div class="hasil-box">
+                    <div class="hasil-nilai">${benar} / ${totalDijawab}</div>
+                    <div style="font-size:1.2rem; margin:10px 0;">NILAI: ${nilai}%</div>
+                    <div style="margin:15px 0;">${pesan}</div>
+                    <div class="stat-box">
+                        <div class="stat-item"><div class="stat-value benar">${benar}</div><div class="stat-label">✅ BENAR</div></div>
+                        <div class="stat-item"><div class="stat-value salah">${salah}</div><div class="stat-label">❌ SALAH</div></div>
+                        <div class="stat-item"><div class="stat-value kosong">${kosong}</div><div class="stat-label">⏳ KOSONG</div></div>
+                    </div>
+                    <button class="btn-terminal" onclick="location.reload()" style="margin-top:15px;">🔄 KEMBALI KE AWAL</button>
+                </div>
+            </div>
+        `;
+        document.getElementById('kumpulBtn')?.remove();
+    }
+    
+    // LOGIN TOKEN
+    document.getElementById('loginTokenBtn').addEventListener('click', () => {
+        const token = document.getElementById('tokenInput').value.trim();
+        const isValid = validTokens.some(t => t.toLowerCase() === token.toLowerCase());
+        if (!token) { showError(document.getElementById('tokenError'), '❌ Token tidak boleh kosong!'); return; }
+        if (!isValid) { showError(document.getElementById('tokenError'), '⚠️ ACCESS DENIED! Token "' + token + '" tidak valid.'); return; }
+        tokenUsed = token;
+        document.getElementById('displayToken').textContent = token;
+        loginPage.style.display = 'none';
+        dataDiriPage.style.display = 'block';
+    });
+    
+    // SIMPAN DATA DIRI
+    document.getElementById('saveDataBtn').addEventListener('click', () => {
+        const nama = document.getElementById('namaLengkap').value.trim();
+        const tgl = document.getElementById('tanggalLahir').value;
+        const kelas = document.getElementById('kelas').value;
+        const sekolah = document.getElementById('asalSekolah').value.trim();
+        const wa = document.getElementById('noWa').value.trim();
+        if (!nama || !tgl || !kelas || !sekolah || !wa) {
+            showError(document.getElementById('dataError'), '❌ Semua field harus diisi!');
+            return;
+        }
+        userData = { nama, tgl, kelas, sekolah, wa };
+        dataDiriPage.style.display = 'none';
+        verifyPasswordPage.style.display = 'block';
+    });
+    
+    // VERIFIKASI PASSWORD (admin123)
+    document.getElementById('verifyPasswordBtn').addEventListener('click', () => {
+        const password = document.getElementById('aksesPassword').value;
+        if (password === 'admin123') {
+            verifyPasswordPage.style.display = 'none';
+            quizPage.style.display = 'block';
+            document.getElementById('userInfoQuiz').innerHTML = `👤 ${userData.nama} | ${userData.kelas} | ✰𝐏𝐀𝐍𝐆𝐋𝐈ⱮȺ✰`;
+            // Reset timer dan state
+            timeLeft = 3600;
+            isQuizFinished = false;
+            userAnswers.fill(null);
+            currentIndex = 0;
+            updateTimerDisplay();
+            startTimer();
+            renderQuiz();
+        } else {
+            showError(document.getElementById('verifyError'), '❌ PASSWORD SALAH! Akses ke soal ditolak. (Password: admin123)');
+        }
+    });
+    
+    document.getElementById('kumpulBtn')?.addEventListener('click', () => { kumpulLangsung(); });
+    document.getElementById('backToLoginBtn')?.addEventListener('click', () => { dataDiriPage.style.display = 'none'; loginPage.style.display = 'block'; document.getElementById('tokenInput').value = ''; });
+    document.getElementById('backToDataBtn')?.addEventListener('click', () => { verifyPasswordPage.style.display = 'none'; dataDiriPage.style.display = 'block'; document.getElementById('aksesPassword').value = ''; });
+    document.getElementById('getTokenLink')?.addEventListener('click', (e) => { e.preventDefault(); showError(document.getElementById('tokenError'), '💀 Demo token: andika, DREAM2025, STALKER99, PIJAR123'); });
+</script>
+</body>
+</html>
